@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # ----------------------
+  # Backend API (Bun/Hono) T_T
+  # ----------------------
+  server-api:
+    build:
+      context: ./server-api
+      dockerfile: dockerfile
+    container_name: "server-api"
+    restart: always
+    ports:
+      - "1234:1234"
+    environment:
+      DB_HOST : server-db
+      DB_PORT : 5432
+      DB_ADMIN_NAME: ${DB_Admin_NAME}
+      DB_ADMIN_PASS: ${DB_Admin_PASS}
+      DB_NAME: ${DB_NAME}
+
+      DB_USER_NAME: ${DB_USER_NAME} 
+      DB_USER_PASS: ${DB_USER_PASS}
+
+    volumes:
+      - ./server-api/src/logs:/app/src/logs
+
+    depends_on:
+      - server-db
+
+  # ----------------------
+  # Frontend (Bun/Vue) :V
+  # ----------------------
+
+  # server-frontend:
+  #   build:
+  #     context: ./server-frontend
+  #     dockerfile: dockerfile
+  #   container_name: "server-frontend"
+  #   restart: always
+  #   ports:
+  #     - "9101:9101"
+  #   environment:
+  #     VITE_API_URL: http://localhost:1234
+  #   depends_on:
+  #     - server-api
+
+  # ----------------------
+  # Database (Postgres) ;<
+  # ----------------------
+
+  server-db:
+    build: 
+      context: ./server-db
+      dockerfile: dockerfile
+    container_name: "mbd-database"
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_Admin_NAME}
+      POSTGRES_PASSWORD: ${DB_Admin_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5678:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./server-db/scripts:/docker-entrypoint-initdb.d
+
+volumes:
+  pg_data:
+
+# Buat role user di dalam postgre DB secara manual via docker exec -it 
