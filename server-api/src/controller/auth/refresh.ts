@@ -22,11 +22,10 @@ export const userrefresh = async (c: Context) => {
         const { v_message , v_new_token } = data ;
 
         const res_payload = {
-            message : v_message,
             new_token : v_new_token
         }
 
-        return sendResponse(c , 200 , 'success' , procces , 'Refresh token berhasil!' , 'Refresh token berhasil!' , res_payload , 'REFRESH_TOKEN_SUCCESS');
+        return sendResponse(c , 200 , 'success' , procces , v_message , v_message , res_payload , 'REFRESH_TOKEN_SUCCESS');
     } catch (error: any) {
 
         console.log("DEBUG ERROR", error);

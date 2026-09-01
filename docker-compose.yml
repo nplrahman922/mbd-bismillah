@@ -24,6 +24,7 @@ services:
 
     volumes:
       - ./server-api/src/logs:/app/src/logs
+      - ./server-api/src/img/article:/app/src/img/article
 
     depends_on:
       - server-db

@@ -6,8 +6,18 @@ SET search_path = public
 AS $$
 DECLARE
     v_id_user UUID;
+    check_writter BOOLEAN;
 BEGIN
     v_id_user := user_now();
+    check_writter := is_writter();
+
+    IF check_writter IS FALSE 
+    THEN
+        RAISE EXCEPTION 'UNAUTHORIZED'
+        USING DETAIL = 'Anda tidak memiliki akses untuk membuat artikel!',
+              HINT = 'Silahkan login kembali sebagai writter!',
+              ERRCODE = '22P02';
+    END IF;
 
     IF v_id_user IS NULL
     THEN
@@ -87,16 +97,17 @@ CREATE PROCEDURE insert_new_article(
     IN p_content JSON,
     IN p_list_tag TEXT[],
     IN p_list_category TEXT[],
-    OUT v_message TEXT
-    OUT v_title VARCHAR(255)
-    OUT v_img_default TEXT
+    OUT v_message TEXT,
+    OUT v_title VARCHAR(255),
+    OUT v_article_id UUID
 )
+SECURITY INVOKER
+SET search_path = public
 LANGUAGE plpgsql
 AS $$
 DECLARE
     v_id_user UUID;
     v_id_article UUID;
-    v_image_default_name TEXT;
 BEGIN
     v_id_user := check_owner_id();
 
@@ -108,18 +119,17 @@ BEGIN
               ERRCODE = '22P02';
     END IF;
 
-    v_image_default_name := CONCAT(p_title, '_default') ;
-
     INSERT INTO article (
-        owner_id, title, img_article, summary, content
+        owner_id, title, summary, content
     ) VALUES (
-        v_id_user, p_title, v_image_default_name, p_summary, p_content
+        v_id_user, p_title, p_summary, p_content
     )
-    RETURNING id_article, title, img_article INTO v_id_article, v_title, v_img_default;
+    RETURNING id_article, title INTO v_id_article, v_title;
 
     PERFORM insert_tag(v_id_article, p_list_tag);
     PERFORM insert_category(v_id_article, p_list_category);
 
+    v_article_id := v_id_article;
     v_message := 'Artikel berhasil dibuat';
 END;
 $$;

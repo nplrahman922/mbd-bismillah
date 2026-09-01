@@ -44,7 +44,7 @@ export const insertTextNews = async (c: Context) => {
         const res_payload = {
             message : data.v_message,
             title : data.v_title,
-            img_url : data.v_img_default
+            article_id : data.v_article_id
         }
 
         return sendResponse(c, 200, 'success', process, 'Insert article berhasil!', 'Insert article berhasil!', res_payload, 'INSERT_ARTICLE_SUCCESS');

@@ -10,8 +10,6 @@ export const userlogin = async (c:Context) => {
         const payload = await c.req.json() as loginpayload;
 
         const {email , password} = payload;
-
-        console.log(email , password);
     
         const login = await adminsql`
             CALL login_users(
@@ -20,8 +18,6 @@ export const userlogin = async (c:Context) => {
                 NULL, NULL, NULL, NULL, NULL
             )
         `;
-
-        console.log("Login result:", login);
 
         const data = login[0];
 

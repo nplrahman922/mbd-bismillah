@@ -9,7 +9,10 @@ app.get('/', (c) => {
   return c.text('Hello Hono!')
 })
 
-app.use('/public/avatars/article/*', serveStatic({ root : '@/img/article' }))
+app.use('/public/avatars/article/*', serveStatic({
+  root: './src/img/article', 
+  rewriteRequestPath: (path) => path.replace(/^\/public\/avatars\/article/, '')
+}))
 
 app.route("/", authRoute);
 

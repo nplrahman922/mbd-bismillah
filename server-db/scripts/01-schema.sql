@@ -47,7 +47,7 @@ CREATE TABLE token (
 CREATE TABLE article (
     id_article UUID PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
     owner_id UUID NOT NULL,
-    title VARCHAR(255) NOT NULL,
+    title VARCHAR(255) UNIQUE NOT NULL,
     img_article TEXT,
     summary TEXT,
     content JSON NOT NULL,
